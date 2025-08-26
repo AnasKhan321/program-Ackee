@@ -20,6 +20,29 @@ This task consists of two parts:
 - A simple **frontend** deployed using your preferred provider (for more info, check below).
 - A filled out **PROJECT_DESCRIPTION.md** file.
 
+### Project: Decentralized Twitter dApp
+
+This project implements a fully decentralized Twitter-like social media platform on Solana blockchain. Users can create tweets, like, comment, and bookmark posts in a decentralized manner.
+
+**Key Features:**
+- 🐦 Create tweets (up to 400 characters)
+- ❤️ Like and unlike tweets
+- 💬 Add comments to tweets
+- 🔖 Bookmark and manage saved tweets
+- 👤 View personal content and interactions
+- 🔄 Real-time blockchain data synchronization
+
+**Deployed Application:**
+- **Frontend:** https://decentraliset.vercel.app/
+- **Program ID:** BJUYZkU1ZnMF8skqXhTSfbT1Wswvs3V6pMwzFyuF9T3z
+- **Network:** Solana Devnet
+
+**Technology Stack:**
+- **Backend:** Anchor Framework (Rust)
+- **Frontend:** React + TypeScript + Vite
+- **Blockchain:** Solana Devnet
+- **Deployment:** Vercel
+
 ### Ideas
 We highly recommend starting with something simple. Take time to think through your project and work on it in iterations. Do not try to implement everything at once!
 

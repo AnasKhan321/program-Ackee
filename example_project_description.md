@@ -1,50 +1,88 @@
 # Project Description
 
-**Deployed Frontend URL:** LINK
+**Deployed Frontend URL:** https://decentraliset.vercel.app/
 
-**Solana Program ID:** ID
+**Solana Program ID:** BJUYZkU1ZnMF8skqXhTSfbT1Wswvs3V6pMwzFyuF9T3z
 
 ## Project Overview
 
 ### Description
-A simple decentralized counter application built on Solana. Users can create personal counters, increment them, and reset them to zero. Each user has their own counter account derived from their wallet address, ensuring data isolation and ownership. This dApp demonstrates basic Solana program development concepts including PDAs, account creation, and state management.
+A decentralized Twitter-like social media application built on Solana blockchain. This dApp allows users to create tweets, like, comment, and bookmark posts in a fully decentralized manner. Each tweet is stored on-chain with unique identifiers, and users can interact with content through various social features while maintaining full ownership of their data. The application demonstrates advanced Solana program development concepts including PDAs, account management, and complex state interactions.
 
 ### Key Features
-- **Create Counter**: Initialize a new counter account for your wallet
-- **Increment Counter**: Add 1 to your personal counter value
-- **Reset Counter**: Set your counter back to 0
-- **View Counter**: Display current counter value and owner information
+- **Create Tweets**: Post messages up to 400 characters with unique tweet IDs
+- **Like System**: Like and unlike tweets with real-time counter updates
+- **Comment System**: Add comments to tweets with text content
+- **Bookmark System**: Save tweets to personal bookmark collection
+- **Social Interactions**: View all tweets, personal tweets, bookmarks, likes, and comments
+- **Real-time Updates**: Live data synchronization with blockchain state
+- **Wallet Integration**: Seamless Solana wallet connection and transaction handling
 
 ### How to Use the dApp
-1. **Connect Wallet** - Connect your Solana wallet
-2. **Initialize Counter** - Click "Create Counter" to set up your personal counter account
-3. **Increment** - Use the "+" button to increase your counter value
-4. **Reset** - Click "Reset" to set your counter back to 0
-5. **View Stats** - See your current count and total increments made
+1. **Connect Wallet** - Connect your Solana wallet using the wallet button
+2. **Browse Tweets** - View all tweets from the blockchain in the main feed
+3. **Create Tweet** - Click "Create Tweet" to post a new message (max 400 characters)
+4. **Interact with Content** - Use the action buttons to like, comment, or bookmark tweets
+5. **Manage Content** - Switch between tabs to view your tweets, bookmarks, likes, and comments
+6. **Remove Actions** - Remove your likes, comments, or bookmarks using the remove buttons
 
 ## Program Architecture
-The Counter dApp uses a simple architecture with one main account type and three core instructions. The program leverages PDAs to create unique counter accounts for each user, ensuring data isolation and preventing conflicts between different users' counters.
+The Decentralized Twitter dApp uses a sophisticated architecture with multiple account types and comprehensive social interaction instructions. The program leverages PDAs extensively to create unique, deterministic addresses for tweets and user interactions, ensuring data integrity and preventing conflicts.
 
 ### PDA Usage
-The program uses Program Derived Addresses to create deterministic counter accounts for each user.
+The program uses Program Derived Addresses to create deterministic accounts for tweets and user interactions, ensuring unique addressing and proper data isolation.
 
 **PDAs Used:**
-- **Counter PDA**: Derived from seeds `["counter", user_wallet_pubkey]` - ensures each user has a unique counter account that only they can modify
+- **Tweet PDA**: Derived from seeds `["tweet", tweet_id]` - creates unique tweet accounts with deterministic addressing
+- **Like PDA**: Derived from seeds `["like", tweet_id, user_pubkey]` - tracks individual user likes per tweet
+- **Comment PDA**: Derived from seeds `["comment", tweet_id, user_pubkey]` - stores user comments per tweet
+- **Bookmark PDA**: Derived from seeds `["bookmark", tweet_id, user_pubkey]` - manages user bookmarks per tweet
 
 ### Program Instructions
 **Instructions Implemented:**
-- **Initialize**: Creates a new counter account for the user with initial value of 0
-- **Increment**: Increases the counter value by 1 and tracks total increments
-- **Reset**: Sets the counter value back to 0 while preserving the owner information
+- **addTweet**: Creates a new tweet account with content, owner, and interaction counters
+- **addLike**: Adds a like to a tweet and increments the like counter
+- **addComment**: Adds a comment to a tweet and increments the comment counter
+- **addBookmark**: Bookmarks a tweet and increments the bookmark counter
+- **removeLike**: Removes a like from a tweet and decrements the counter
+- **removeComment**: Removes a comment from a tweet and decrements the counter
+- **removeBookmark**: Removes a bookmark from a tweet and decrements the counter
 
 ### Account Structure
 ```rust
 #[account]
-pub struct Counter {
-    pub owner: Pubkey,        // The wallet that owns this counter
-    pub count: u64,           // Current counter value
-    pub total_increments: u64, // Total number of times incremented (persists through resets)
-    pub created_at: i64,      // Unix timestamp when counter was created
+pub struct Tweet {
+    pub id: String,           // Unique tweet identifier
+    pub owner: Pubkey,        // The wallet that created this tweet
+    pub tweet: String,        // Tweet content (max 400 characters)
+    pub like: u64,           // Total number of likes
+    pub comment_count: u64,   // Total number of comments
+    pub bookmark: u64,       // Total number of bookmarks
+}
+
+#[account]
+pub struct Like {
+    pub tweet_id: String,     // Associated tweet ID
+    pub tweet_key: Pubkey,    // Tweet account public key
+    pub owner_key: Pubkey,    // User who liked the tweet
+    pub is_active: bool,      // Whether the like is active
+}
+
+#[account]
+pub struct Comment {
+    pub tweet_id: String,     // Associated tweet ID
+    pub tweet_key: Pubkey,    // Tweet account public key
+    pub owner_key: Pubkey,    // User who commented
+    pub comment: String,      // Comment content
+    pub is_active: bool,      // Whether the comment is active
+}
+
+#[account]
+pub struct BookMark {
+    pub tweet_id: String,     // Associated tweet ID
+    pub tweet_key: Pubkey,    // Tweet account public key
+    pub owner_key: Pubkey,    // User who bookmarked
+    pub is_active: bool,      // Whether the bookmark is active
 }
 ```
 
@@ -54,15 +92,20 @@ pub struct Counter {
 Comprehensive test suite covering all instructions with both successful operations and error conditions to ensure program security and reliability.
 
 **Happy Path Tests:**
-- **Initialize Counter**: Successfully creates a new counter account with correct initial values
-- **Increment Counter**: Properly increases count and total_increments by 1
-- **Reset Counter**: Sets count to 0 while preserving owner and total_increments
+- **Add Tweet**: Successfully creates a new tweet account with correct initial values
+- **Add Like**: Properly adds a like and increments the tweet's like counter
+- **Add Comment**: Successfully adds a comment and increments the comment counter
+- **Add Bookmark**: Properly bookmarks a tweet and increments the bookmark counter
+- **Remove Like**: Successfully removes a like and decrements the counter
+- **Remove Comment**: Properly removes a comment and decrements the counter
+- **Remove Bookmark**: Successfully removes a bookmark and decrements the counter
 
 **Unhappy Path Tests:**
-- **Initialize Duplicate**: Fails when trying to initialize a counter that already exists
-- **Increment Unauthorized**: Fails when non-owner tries to increment someone else's counter
-- **Reset Unauthorized**: Fails when non-owner tries to reset someone else's counter
-- **Account Not Found**: Fails when trying to operate on non-existent counter
+- **Tweet Too Long**: Fails when trying to create a tweet exceeding 400 characters
+- **Duplicate Like**: Fails when trying to like a tweet that's already liked
+- **Duplicate Comment**: Fails when trying to comment on a tweet that already has a comment
+- **Duplicate Bookmark**: Fails when trying to bookmark a tweet that's already bookmarked
+- **Unauthorized Removal**: Fails when non-owner tries to remove likes/comments/bookmarks
 
 ### Running Tests
 ```bash
@@ -72,4 +115,4 @@ anchor test     # run tests
 
 ### Additional Notes for Evaluators
 
-This was my first Solana dApp and the learning curve was steep! The biggest challenges were figuring out account ownership validation (kept getting unauthorized errors) and dealing with async transaction confirmations. PDAs were confusing at first but once they clicked, the deterministic addressing made everything much cleaner.
+This project represents a comprehensive implementation of a decentralized social media platform on Solana. The biggest challenges were managing complex state interactions between multiple account types and ensuring proper PDA derivation for all user interactions. The frontend provides a modern, responsive interface with real-time blockchain data synchronization using React Query. The application demonstrates advanced Solana development concepts including proper error handling, account validation, and efficient state management across multiple interconnected accounts.
